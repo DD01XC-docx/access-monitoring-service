@@ -168,6 +168,17 @@ Every pull request and push to `main` runs:
 
 The jar embeds a CycloneDX SBOM of the Maven dependencies (`META-INF/sbom/application.cdx.json`), also uploaded as a CI artifact. GitHub Actions are pinned to commit SHAs. CodeQL and Trivy re-run weekly.
 
+### Signed images
+
+Every push to `main` publishes `ghcr.io/dd01xc-docx/access-monitoring-service` (tags `latest` and `sha-<commit>`). The image is signed by digest with [cosign](https://github.com/sigstore/cosign) keyless signing: the workflow's GitHub OIDC identity is the signer, and the signature is recorded in the public Rekor log. No signing key is stored anywhere.
+
+```bash
+# succeeds only for images built by this repository's workflows
+cosign verify ghcr.io/dd01xc-docx/access-monitoring-service:latest \
+  --certificate-identity-regexp '^https://github.com/DD01XC-docx/access-monitoring-service/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
 ## Project Structure
 
 ```text
