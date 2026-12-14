@@ -19,6 +19,7 @@ RUN ./mvnw -q -B package -DskipTests -Dskip.installnodenpm -Dskip.npm
 
 # 3. runtime
 FROM eclipse-temurin:21-jre
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 RUN useradd --system --no-create-home amc
 COPY --from=build /app/target/*.jar app.jar
