@@ -18,8 +18,11 @@ COPY --from=web /web/dist frontend/dist
 RUN ./mvnw -q -B package -DskipTests -Dskip.installnodenpm -Dskip.npm
 
 # 3. runtime
-FROM eclipse-temurin:21-jre
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+# 3. runtime
+FROM eclipse-temurin:21-jre AS runtime
+# pebble: unused Go binary from the Ubuntu base, not managed by apt
+RUN apt-get update && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/* /usr/bin/pebble
 WORKDIR /app
 RUN useradd --system --no-create-home amc
 COPY --from=build /app/target/*.jar app.jar
